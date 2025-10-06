@@ -1,0 +1,31 @@
+﻿<div class="d-flex gap-2">
+    @foreach (var kv in Selections)
+    {
+        var number = kv.Key;
+        var isSelected = kv.Value;
+        <button class="btn"
+                style="background:@(isSelected ? "dodgerblue" : "lightgray"); color:white"
+                @onclick="() => Toggle(number)">
+            @number
+        </button>
+    }
+</div>
+
+<p class="mt-2">Selected: @string.Join(", ", Selections.Where(s => s.Value).Select(s => s.Key))</p>
+
+@code {
+    // public so parent can read selection if desired
+    [Parameter] public Dictionary<int,bool> Selections { get; set; } = new()
+    {
+        {1, true }, {2, false }, {3, false }, {4, false }
+    };
+
+    // optional: expose change event
+    [Parameter] public EventCallback<Dictionary<int,bool>> SelectionsChanged { get; set; }
+
+    private async Task Toggle(int key)
+    {
+        Selections[key] = !Selections[key];
+        await SelectionsChanged.InvokeAsync(Selections);
+    }
+}

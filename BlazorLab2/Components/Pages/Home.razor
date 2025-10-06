@@ -1,0 +1,79 @@
+﻿@page "/"
+@inject BlazorLab2.Services.Calculators calculators
+
+<h1>Blazor Components Lab</h1>
+
+<h3>1) Parameters & Events</h3>
+<input class="form-control mb-2" placeholder="Type to pass as param_string…" @bind="forstringparam" @bind:event="oninput" />
+<ExampleComponent
+    param_string="@forstringparam"
+    param_date="@DateTime.UtcNow"
+    ExampleEvent="OnSimpleEvent"
+    ExampleEventWithArg="OnEventWithArg" />
+
+<p><em>Event result:</em> @eventResult</p>
+
+<hr />
+<h3>2) Custom Two-Way Bind (@@bind-Count)</h3>
+<FancyCounter @bind-Count="count" />
+<p>Parent sees: @count</p>
+
+<hr />
+
+<h3>3) Dependency Injection</h3>
+<button class="btn btn-secondary" @onclick="SumNow">Calculate 5 + 5 with injected service</button>
+<p>DI result: @sumResult</p>
+
+<hr />
+
+<h3>4) Product Editor + List</h3>
+<ProductEditor @bind-ProductName="NewProductName"
+               @bind-Price="NewProductPrice"
+               OnProductAdded="HandleProductAdded" />
+@if (Products.Count == 0)
+{
+    <p class="mt-2">No products added yet.</p>
+}
+else
+{
+    <ul class="mt-2">
+        @foreach (var p in Products)
+        {
+            <ProductListItem ProductName="@p.Name" ProductPrice="@p.Price" />
+        }
+    </ul>
+}
+
+<hr />
+
+<h3>5) Multi-Select</h3>
+<MultiSelect @bind-Selections="Selections" />
+<p>Parent selected: @string.Join(", ", Selections.Where(s => s.Value).Select(s => s.Key))</p>
+
+@code {
+    // 1) params/events
+    string forstringparam = string.Empty;
+    string eventResult = string.Empty;
+    void OnSimpleEvent() => eventResult = "Event has been used (no args)";
+    void OnEventWithArg(string arg) => eventResult = arg;
+
+    // 2) custom bind
+    int count = 0;
+
+    // 3) DI
+    double sumResult;
+    async Task SumNow() => sumResult = await calculators.CalculateAsync(5, 5);
+
+    // 4) products
+    List<BlazorLab2.Models.Product> Products { get; set; } = new();
+    string NewProductName { get; set; } = string.Empty;
+    double NewProductPrice { get; set; }
+
+    void HandleProductAdded(BlazorLab2.Models.Product p) => Products.Add(p);
+
+    // 5) multi-select
+    Dictionary<int,bool> Selections { get; set; } = new()
+    {
+        {1,true}, {2,false}, {3,false}, {4,false}
+    };
+}

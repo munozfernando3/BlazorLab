@@ -1,0 +1,13 @@
+﻿<div class="card p-3">
+    <p>Count: @Count</p>
+    <button class="btn btn-success" @onclick="Increment">+1</button>
+    <button class="btn btn-danger ms-2" @onclick="Decrement">-1</button>
+</div>
+
+@code {
+    [Parameter] public int Count { get; set; }
+    [Parameter] public EventCallback<int> CountChanged { get; set; }
+
+    private Task Increment() => CountChanged.InvokeAsync(Count + 1);
+    private Task Decrement() => CountChanged.InvokeAsync(Count - 1);
+}
